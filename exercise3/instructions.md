@@ -307,50 +307,30 @@ off to save a little power on pins that are unused or carrying an analog signal 
 
 **The button is configured with a pull-down resistor. What logic level does the input read when the button is released and when it is pressed? How would this change if a pull-up resistor were used instead?**
 
-> _Answer:_
->Current Pull-Down Setup:
-
-Released: Reads LOW (held weakly to 0V ground).
-
-Pressed: Reads HIGH (3.3V power overpowers the weak pull-down).
-
-If Switched to Pull-Up:
-
-Released: Reads HIGH (held weakly to 3.3V).
-
-Pressed: Reads LOW (button grounds the pin directly to 0V).
+> _Answer: With a pull-down resistor, the input reads LOW (0) when the button is released and HIGH (1) when it is pressed. With a pull-up resistor and a button connected to ground, the behavior is reversed: the input reads HIGH (1) when released and LOW (0) when pressed. Therefore, with the same program logic, the LED would be on by default and turn off when the button is pressed._
+>
 
 **Did the three projects' compiled sizes actually match how different the source code
 looks, or were they closer/further apart than you expected? Why might that be?**
 
-> _Answer:_
+> _Answer: I would expect the compiled sizes to be relatively close, despite the differences in the source code. This is because all three programs ultimately perform the same hardware operations. The compiler can optimize the code and inline SDK functions, potentially producing nearly identical machine instructions, regardless of the level of abstraction used._
 >
 
-**When wObservation: The compiled sizes are far closer together than the massive visual differences in source code suggest.
-
-Why: * Compiler Optimization: Standard GCC optimizations (-O2 / -Os) inline tiny SDK functions like gpio_put() down to the exact same 1-to-1 assembly instructions as raw register writes.
-
-Shared Runtime Overhead: The vast majority of the 10KB binary is static startup overhead—C runtime startup code (crt0), interrupt vector tables, and stdio peripheral setup—which is identical across all three projects.ould you reach for direct register access instead of the SDK, and when is the
+**When would you reach for direct register access instead of the SDK, and when is the
 SDK clearly the better choice? Where would the HAL level (`gpio_hal.cpp`) fit in?**
 
-> _Answer:_
+> _Answer: I would use direct register access when precise hardware control or performance is critical. I would use the SDK when portability, readability and maintainability are the main goals. The HAL provides a middle ground between the two, allowing more direct hardware control while maintaining some level of abstraction and readability._
 >
 
-**`gpio_regiPico SDK: The best choice for 99% of application code. It ensures code readability, portability across chip revisions, and prevents typo bugs in raw hex memory addresses.
-
-Direct Register Access: Reserved for bare-metal operating systems, ultra-low-latency bit-banging protocols, or critical real-time routines where complete control over every clock cycle and instruction is mandatory.
-
-HAL Level (gpio_hal.cpp): Fits as a middle layer for custom driver development. It provides structured C/C++ type safety via named memory structs without adding function call overhead.sters.>cpp`/`gpio_hal.cpp` clear the `PUE` bit and set the `PDE` bit for the
+**`gpio_registers.>cpp`/`gpio_hal.cpp` clear the `PUE` bit and set the `PDE` bit for the
 button pin (pull-down). What third combination of those two bits is possible, and what
 would it mean electrically for a button input if neither pull-up nor pull-down were
 enabled?**
 
-> _Answer:_
+> _Answer: The third combination is PUE = 0 and PDE = 0, meaning that neither the pull-up nor the pull-down resistor is enabled. When the button is released, the input becomes floating, meaning it has no defined voltage level and may unpredictably read HIGH or LOW due to electrical noise._
 >
 
-**Attached file(Electrical Meaning: The pin is in a completely floating (high-impedance) state.
-
-Effect on a Button: When the button is unpressed, the input pin connects to no voltage source at all. It acts as an antenna that picks up ambient electromagnetic noise, causing digital reads (gpio_get()) to jump unpredictably between HIGH and LOW.s):**
+**Attached file:**
 
 > _Filename:_
 >gpio_hal.cpp, gpio_registers.cpp, gpio_sdk.cpp
