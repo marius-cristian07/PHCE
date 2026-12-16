@@ -83,11 +83,11 @@ unfiltered, that flicker would report one physical press as several presses to y
 
 ### Checklist
 
-- [ ] `button_edges` builds and runs
-- [ ] All 4 TODOs filled in
-- [ ] One press produces exactly one "pressed" and one "released" line (any number of
+- [x] `button_edges` builds and runs
+- [x] All 4 TODOs filled in
+- [x] One press produces exactly one "pressed" and one "released" line (any number of
       `raw` lines)
-- [ ] `DEBOUNCE_MS = 0` tried and compared
+- [x] `DEBOUNCE_MS = 0` tried and compared
 
 **How many `raw` lines did one press produce, versus "pressed"/"released" lines? What's
 the difference between `reading` and `stable_state` in your program, and why do you need
@@ -172,17 +172,15 @@ if the C/C++ boundary isn't declared correctly.
 
 ### Checklist
 
-- [ ] `c_interop` builds and the LED turns on
-- [ ] Linker error seen after removing `extern "C"`, then fixed again
+- [x] `c_interop` builds and the LED turns on
+- [x] Linker error seen after removing `extern "C"`, then fixed again
 
 **What did the linker error say when `extern "C"` was removed? What does `extern "C"`
 actually tell the compiler to do, and why does `LedController` itself never need to know
 about it?**
 
 > _Answer: The linker failed with an undefined reference to 'led_set(unsigned int, int)' error.
-
 extern "C" instructs the C++ compiler to disable C++ name mangling (function name decoration used to support method overloading) for that function, keeping its raw un-mangled symbol name in the object file (e.g., plain led_set). This allows the C++ code to link against C source code compiled by a standard C compiler, which does not mangle names.
-
 LedController never needs to know about extern "C" because it simply invokes led_set() as a normal C++ function call. The language linkage specification applies solely at the declaration of the function signature itself, hiding the interop boundary from higher-level caller code.
 >
 
